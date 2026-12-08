@@ -30,21 +30,52 @@ Estado: OpenSpec change `openspec/changes/modelo-llm-configurable-por-agente/`.
 
 ## Tareas
 
-- [ ] 1. Artefactos OpenSpec (proposal, spec delta, design, tasks con forecast)
-- [ ] 2. Fase A RED: tests/agent/model-config.test.ts (precedencia, aislamiento,
+- [x] 1. Artefactos OpenSpec (proposal, spec delta, design, tasks con forecast)
+      — `2a76a2f`
+- [x] 2. Fase A RED: tests/agent/model-config.test.ts (precedencia, aislamiento,
       fallback, prefijo, context tokens, key/baseURL override, lazy)
-- [ ] 3. Fase A RED: caso de `CLARA_AGENT_LLM_MODEL` en tests de draft-llm
-- [ ] 4. Fase B GREEN: src/lib/agent/model-config.ts
-- [ ] 5. Fase B GREEN: wrappers agents/{eva,mora,clara,nora}/agent/model.ts
-- [ ] 6. Fase B GREEN: draft-llm.ts con precedencia de Clara y constantes
-      compartidas (degradación a plantilla intacta)
-- [ ] 7. Fase C: .env.local.example + architecture.md + docs/eve-runbook.md +
-      docs/{mora,clara,nora}-discord-setup.md
-- [ ] 8. Fase D: typecheck, tests focalizados, `eve build` x4, `eve info` x4
-- [ ] 9. Commits por unidad de trabajo (RED, GREEN, docs)
+      — `8baddde`
+- [x] 3. Fase A RED: caso de `CLARA_AGENT_LLM_MODEL` en tests de draft-llm
+      — `8baddde`
+- [x] 4. Fase B GREEN: src/lib/agent/model-config.ts — `8baddde`
+- [x] 5. Fase B GREEN: wrappers agents/{eva,mora,clara,nora}/agent/model.ts
+      — `8baddde`
+- [x] 6. Fase B GREEN: draft-llm.ts con precedencia de Clara y constantes
+      compartidas (degradación a plantilla intacta) — `8baddde`
+- [x] 7. Fase C: architecture.md + docs/eve-runbook.md + docs/{mora,clara,nora}
+      -discord-setup.md — `16ad72c`. **Pendiente:** `.env.local.example` — la
+      política de seguridad del harness bloquea el path; requiere plan más
+      seguro del usuario.
+- [x] 8. Fase D: typecheck, tests focalizados (40 model + 212 clara/follow-up
+      en verde), `eve build` x4, `eve info` x4 → 0 diagnostics — `afac36e`
+- [x] 9. Commits por unidad de trabajo (docs → RED/GREEN → docs → fix tipados):
+      `2a76a2f`, `8baddde`, `16ad72c`, `afac36e`
 - [ ] 10. Nascent review (RDD): assess + review si aplica al candidato
-- [ ] 11. Archive OpenSpec (si la CLI está disponible)
-- [ ] 12. Push + PR que cierra #219 (decisión del usuario)
+- [ ] 11. Archive OpenSpec
+- [ ] 12. Push + PR cierra #219 (decisión del usuario)
 
 Todo task cubre S# de la spec OpenSpec (ver change folder). Los detalles
 verbatim del contrato están en el issue #219 y en los artefactos OpenSpec.
+
+## Evidencia
+
+- `2a76a2f` docs(openspec): propuesta del change
+- `8baddde` feat(agents): resolución por agente + fallback legacy + draft-llm de Clara
+- `16ad72c` docs(agents): precedencia documentada
+- `afac36e` fix(agents): export del tipo `AgentEnv`
+
+## Verificación (2026-10-08)
+
+- `npm run typecheck` (tsc --noEmit): 0 errores.
+- Tests focalizados: 19 (model) + 212 (clara/follow-up, 8 skipped
+  preexistentes) en verde; RED observado antes del GREEN (1 archivo y 4
+  tests nuevos fallando contra el código previo).
+- `eve build` x4 en verde; `eve info` x4 → 0 diagnostics.
+- Import cruzado `agents/* → src/lib` validado en build (plan B de D3 no
+  requerido).
+
+## Pendiente
+
+- `.env.local.example`: política del harness bloquea el edición; ver Log L2
+  o pedir plan seguro al usuario.
+- RDD review / archive / push + PR (tareas 10–12).
