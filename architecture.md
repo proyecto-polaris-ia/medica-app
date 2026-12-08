@@ -5,12 +5,17 @@ mapa de reutilización desde TravelHub.
 
 ## 1. Stack
 
-- **Vercel** — Next.js (App Router) + TypeScript. Webhook, API y agente viven
-  en el mismo proyecto.
+- **Vercel** — Next.js 16 (App Router, Turbopack en dev y build) + TypeScript.
+  Webhook, API y agente viven en el mismo proyecto. El middleware es
+  `proxy.ts` (Proxy de Next 16, siempre Node; el matcher no cambia). El
+  agente corre con `eve@1.x` integrado por `withEve` (0.x → 1.x en issue
+  #222; `defineDynamic` es función del session frame). El build de
+  producción no requiere `--webpack`.
 - **Supabase** — Postgres como fuente de verdad (agenda, pacientes, servicios,
   proveedores, conocimiento, conversaciones). Auth para roles. Storage en fase
   posterior.
-- **Meta WhatsApp Cloud API** — canal de entrada/salida de mensajes.
+- **Meta WhatsApp Cloud API** — canal de entrada/salida de mensajes (Chat SDK
+  `@chat-adapter/*@^4.45`).
 - **LLM configurable** — interpreta intención y redacta respuestas. No decide
   disponibilidad ni escribe en BD.
 
