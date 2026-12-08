@@ -39,6 +39,8 @@ export type AgentModelConfig = {
 
 type AgentEnv = Record<string, string | undefined>;
 
+export type { AgentEnv };
+
 const AGENT_IDS = ["eva", "mora", "clara", "nora"] as const;
 
 /** Strips a "provider/model" prefix, keeping the model component only. */
