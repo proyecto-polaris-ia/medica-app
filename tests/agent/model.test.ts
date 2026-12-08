@@ -9,6 +9,7 @@ describe('resolveModelConfig', () => {
       apiKey: '',
       baseURL: '',
       modelName: 'deepseek-v4-flash',
+      contextWindowTokens: 64000,
     });
   });
 
