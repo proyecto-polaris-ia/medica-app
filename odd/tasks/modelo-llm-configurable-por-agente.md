@@ -51,7 +51,7 @@ Estado: OpenSpec change `openspec/changes/modelo-llm-configurable-por-agente/`.
       `2a76a2f`, `8baddde`, `16ad72c`, `afac36e`
 - [ ] 10. Nascent review (RDD): assess + review si aplica al candidato
 - [ ] 11. Archive OpenSpec
-- [ ] 12. Push + PR cierra #219 (decisión del usuario)
+- [x] 12. Push + PR https://github.com/proyecto-polaris-ia/medica-app/pull/221 (cierra #219)
 
 Todo task cubre S# de la spec OpenSpec (ver change folder). Los detalles
 verbatim del contrato están en el issue #219 y en los artefactos OpenSpec.
