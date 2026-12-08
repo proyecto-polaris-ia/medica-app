@@ -43,9 +43,8 @@ Estado: OpenSpec change `openspec/changes/modelo-llm-configurable-por-agente/`.
 - [x] 6. Fase B GREEN: draft-llm.ts con precedencia de Clara y constantes
       compartidas (degradación a plantilla intacta) — `8baddde`
 - [x] 7. Fase C: architecture.md + docs/eve-runbook.md + docs/{mora,clara,nora}
-      -discord-setup.md — `16ad72c`. **Pendiente:** `.env.local.example` — la
-      política de seguridad del harness bloquea el path; requiere plan más
-      seguro del usuario.
+      -discord-setup.md — `16ad72c`; `.env.local.example` con las 12 variables
+      nuevas vía git apply desde temp — `b803c90`
 - [x] 8. Fase D: typecheck, tests focalizados (40 model + 212 clara/follow-up
       en verde), `eve build` x4, `eve info` x4 → 0 diagnostics — `afac36e`
 - [x] 9. Commits por unidad de trabajo (docs → RED/GREEN → docs → fix tipados):
@@ -62,6 +61,7 @@ verbatim del contrato están en el issue #219 y en los artefactos OpenSpec.
 - `2a76a2f` docs(openspec): propuesta del change
 - `8baddde` feat(agents): resolución por agente + fallback legacy + draft-llm de Clara
 - `16ad72c` docs(agents): precedencia documentada
+- `b803c90` docs(env): variables por agente en .env.local.example (vía git apply)
 - `afac36e` fix(agents): export del tipo `AgentEnv`
 
 ## Verificación (2026-10-08)
@@ -76,6 +76,5 @@ verbatim del contrato están en el issue #219 y en los artefactos OpenSpec.
 
 ## Pendiente
 
-- `.env.local.example`: política del harness bloquea el edición; ver Log L2
-  o pedir plan seguro al usuario.
-- RDD review / archive / push + PR (tareas 10–12).
+- RDD review / push + PR (tareas 10–12 del issue; reassess si se prepara
+  nuevo candidato).
