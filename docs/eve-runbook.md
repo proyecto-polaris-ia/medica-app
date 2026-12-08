@@ -136,7 +136,8 @@ errores de reenvío.
 
 1. Buscar en los logs `[Eve] forwarding error` o `[Eve] forwarding failed`.
 2. Confirmar que están presentes las credenciales `WHATSAPP_*` y las del modelo
-   (`WHATSAPP_AGENT_LLM_API_KEY|MODEL|BASE_URL`).
+   (`<AGENTE>_AGENT_LLM_MODEL`, con fallback legacy
+   `WHATSAPP_AGENT_LLM_API_KEY|MODEL|BASE_URL`).
 3. Revisar Vercel Agent Runs en busca de errores de sesión.
 4. Si persiste, evaluar rollback (sección Rollback).
 

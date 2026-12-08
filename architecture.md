@@ -358,10 +358,55 @@ WHATSAPP_APP_SECRET=
 WHATSAPP_ACCESS_TOKEN=
 WHATSAPP_PHONE_NUMBER_ID=
 WHATSAPP_HUMAN_ALERT_PHONE=
-WHATSAPP_AGENT_LLM_API_KEY=
-WHATSAPP_AGENT_LLM_MODEL=
-WHATSAPP_AGENT_LLM_BASE_URL=
+EVA_AGENT_LLM_API_KEY=      # opcional: override por agente
+EVA_AGENT_LLM_MODEL=
+EVA_AGENT_LLM_BASE_URL=     # opcional: override por agente
+EVA_AGENT_LLM_CONTEXT_TOKENS=
+MORA_AGENT_LLM_API_KEY=     # opcional: override por agente
+MORA_AGENT_LLM_MODEL=
+MORA_AGENT_LLM_BASE_URL=    # opcional: override por agente
+MORA_AGENT_LLM_CONTEXT_TOKENS=
+CLARA_AGENT_LLM_API_KEY=    # opcional: override por agente
+CLARA_AGENT_LLM_MODEL=
+CLARA_AGENT_LLM_BASE_URL=   # opcional: override por agente
+CLARA_AGENT_LLM_CONTEXT_TOKENS=
+NORA_AGENT_LLM_API_KEY=     # opcional: override por agente
+NORA_AGENT_LLM_MODEL=
+NORA_AGENT_LLM_BASE_URL=    # opcional: override por agente
+NORA_AGENT_LLM_CONTEXT_TOKENS=
+WHATSAPP_AGENT_LLM_API_KEY=   # legacy: fallback compartido si falta la variable del agente
+WHATSAPP_AGENT_LLM_MODEL=     # legacy: fallback compartido
+WHATSAPP_AGENT_LLM_BASE_URL=  # legacy: fallback compartido
+AI_GATEWAY_API_KEY=
 ```
+
+### Precedencia del modelo LLM por agente (issue #219)
+
+Cada agente raíz (`eva`, `mora`, `clara`, `nora`) resuelve su modelo con esta
+precedencia, de mayor a menor prioridad:
+
+```
+<AGENTE>_AGENT_LLM_MODEL
+  → WHATSAPP_AGENT_LLM_MODEL   (legacy, fallback)
+    → "deepseek-v4-flash"      (default)
+```
+
+- **Retrocompatible:** sin variables nuevas, el comportamiento es exactamente
+  el de hoy.
+- **Aislado:** definir `CLARA_AGENT_LLM_MODEL` no afecta a los otros agentes;
+  gobierna tanto la conversación de Clara como la redacción de borradores
+  (`src/lib/admin/follow-up/draft-llm.ts`).
+- **Credenciales compartidas por default:** el override por agente
+  (`<AGENTE>_AGENT_LLM_API_KEY/_BASE_URL`) existe para el día que un agente
+  migre a otro endpoint.
+- **Ventana de contexto:** `modelContextWindowTokens` se declara con
+  `<AGENTE>_AGENT_LLM_CONTEXT_TOKENS` (default `64000`). **Advertencia:** la
+  ventana declarada debe coincidir con el modelo elegido; ajustarla al
+  cambiar de modelo.
+- **Lectura lazy:** las variables se leen en cada step/llamada, nunca al
+  importar el módulo.
+- **Prefijo `proveedor/modelo`:** se recorta (el endpoint ya viene del
+  `baseURL`).
 
 Todas server-side; ninguna con prefijo `NEXT_PUBLIC_` salvo las dos primeras. Las
 variables de referencia viven en `.env.local.example`.

@@ -55,7 +55,8 @@ antes de procesar.
 | `DISCORD_PUBLIC_KEY` | Public Key del paso 1 |
 | `CLARA_DISCORD_STAFF_IDS` | User IDs de Discord autorizados (staff y doctores), separados por coma (p. ej. `111222333444555666,234567890123456789`) |
 | `CLARA_DISCORD_ACTOR_MAP` | Pares `<user-id>=<uuid-de-supabase>` separados por coma, para atribuir las escrituras (auditoría) |
-| `WHATSAPP_AGENT_LLM_API_KEY` / `WHATSAPP_AGENT_LLM_MODEL` / `WHATSAPP_AGENT_LLM_BASE_URL` | Modelo compartido con Eva (DeepSeek vía OpenCode-compatible); repítelas desde `eve-eva` |
+| `CLARA_AGENT_LLM_API_KEY` / `CLARA_AGENT_LLM_MODEL` / `CLARA_AGENT_LLM_BASE_URL` | Modelo de Clara (DeepSeek vía OpenCode-compatible). Sin definirlas cae a la compartida legacy `WHATSAPP_AGENT_LLM_*` y luego al default `deepseek-v4-flash`. `CLARA_AGENT_LLM_MODEL` gobierna la conversación **y** la redacción de borradores |
+| `CLARA_AGENT_LLM_CONTEXT_TOKENS` | Ventana de contexto declarada (default 64000). Ajustarla al cambiar de modelo si la ventana nueva difiere |
 | `CLARA_DRAFTING_ENABLED` | `false` (o vacía) fuerza la plantilla determinista; `true` habilita la redacción por LLM |
 | `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Acceso a Supabase con service role (las tools leen y escriben seguimiento) |
 

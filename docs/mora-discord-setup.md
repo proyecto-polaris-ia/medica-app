@@ -57,9 +57,12 @@ Avanzado), clic derecho sobre el usuario → **Copiar ID de usuario**.
 > **Fail-closed**: si `MORA_DISCORD_DOCTOR_IDS` no está definida o está vacía,
 > ningún usuario puede abrir sesión con Mora. Agrega IDs solo de doctores.
 
-Las variables del modelo (`WHATSAPP_AGENT_LLM_*`) se comparten con Eva
-(DeepSeek vía OpenCode-compatible); revísalas en el servicio `eve-eva` y
-repítelas en `eve-mora`.
+El modelo LLM se configura **por agente** (issue #219): Mora resuelve
+`MORA_AGENT_LLM_MODEL` primero; si falta, cae a la variable compartida legacy
+`WHATSAPP_AGENT_LLM_*` y luego al default `deepseek-v4-flash` (DeepSeek vía
+OpenCode-compatible). Definir la variable de un agente no afecta a los demás.
+Al cambiar de modelo, ajustar también `MORA_AGENT_LLM_CONTEXT_TOKENS` si la
+ventana del modelo nuevo difiere de 64000.
 
 ## 5. Instalar el bot en el servidor del consultorio
 

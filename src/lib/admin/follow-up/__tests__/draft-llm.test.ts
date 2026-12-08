@@ -10,6 +10,7 @@ import {
   buildFollowUpDraftPrompt,
   createDraftProviderFromEnv,
   generateFollowUpDraftText,
+  resolveDraftModelName,
   type FollowUpDraftProvider,
 } from '../draft-llm';
 import type { FollowUpReason } from '../rules';
@@ -325,6 +326,31 @@ describe('generateFollowUpDraftText', () => {
 
     expect(result.source).toBe('llm');
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('resolveDraftModelName', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('usa CLARA_AGENT_LLM_MODEL para el modelo de redacción', () => {
+    vi.stubEnv('CLARA_AGENT_LLM_MODEL', 'draft-model-clara');
+    expect(resolveDraftModelName()).toBe('draft-model-clara');
+  });
+
+  it('cae a la variable compartida cuando falta la de Clara', () => {
+    vi.stubEnv('WHATSAPP_AGENT_LLM_MODEL', 'model-shared');
+    expect(resolveDraftModelName()).toBe('model-shared');
+  });
+
+  it('usa el default compartido cuando no hay ninguna variable', () => {
+    expect(resolveDraftModelName()).toBe('deepseek-v4-flash');
+  });
+
+  it('recorta el prefijo de proveedor igual que el módulo central', () => {
+    vi.stubEnv('CLARA_AGENT_LLM_MODEL', 'opencode-go/deepseek-v4-flash');
+    expect(resolveDraftModelName()).toBe('deepseek-v4-flash');
   });
 });
 

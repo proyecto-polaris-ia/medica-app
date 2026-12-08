@@ -1,6 +1,11 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { generateText } from 'ai';
 import {
+  DEFAULT_AGENT_MODEL,
+  resolveAgentModelConfig,
+  type AgentId,
+} from '@/lib/agent/model-config';
+import {
   FOLLOW_UP_TEMPLATE_NAME,
   buildFollowUpDraft,
   followUpFirstName,
@@ -34,8 +39,9 @@ export const DRAFT_LLM_MAX_OUTPUT_TOKENS = 220;
 /** Variación suficiente para no sonar robótico sin dispararse a texto largo. */
 export const DRAFT_LLM_TEMPERATURE = 0.4;
 
-/** Modelo por defecto cuando `WHATSAPP_AGENT_LLM_MODEL` está ausente. */
-const DEFAULT_DRAFT_MODEL = 'deepseek-v4-flash';
+/** Modelo por defecto cuando ninguna variable lo define (compartido con el
+ * módulo central `src/lib/agent/model-config.ts`). */
+export const CLARA_AGENT_ID: AgentId = 'clara';
 
 export type DraftTextSource = 'llm' | 'template';
 
@@ -123,33 +129,38 @@ export function buildFollowUpDraftPrompt(followUpCase: FollowUpCase): {
 }
 
 /**
+ * Nombre de modelo que la redacción de Clara resuelve de la env vigente, con
+ * la precedencia del contrato por agente (issue #219):
+ *
+ *   CLARA_AGENT_LLM_MODEL → WHATSAPP_AGENT_LLM_MODEL → DEFAULT_AGENT_MODEL
+ *
+ * Lazy: lee `process.env` en cada llamada, nunca al importar el módulo.
+ */
+export function resolveDraftModelName(): string {
+  const config = resolveAgentModelConfig(CLARA_AGENT_ID, process.env);
+  return config.modelName;
+}
+
+/**
  * Provider OpenAI-compatible de Clara, o `null` si faltan llaves.
  *
  * Las variables se leen en cada llamada (lazy). Sin `apiKey` o sin `baseURL`
  * no se construye provider: la degradación a plantilla no toca la red.
  */
 export function createDraftProviderFromEnv(): FollowUpDraftProvider | null {
-  const apiKey = process.env.WHATSAPP_AGENT_LLM_API_KEY ?? '';
-  const baseURL = process.env.WHATSAPP_AGENT_LLM_BASE_URL ?? '';
-  const modelId = process.env.WHATSAPP_AGENT_LLM_MODEL ?? DEFAULT_DRAFT_MODEL;
+  const config = resolveAgentModelConfig(CLARA_AGENT_ID, process.env);
 
-  if (!apiKey || !baseURL) return null;
-
-  // Misma normalización que `agents/eva/agent/model.ts`: el prefijo `proveedor/modelo`
-  // se descarta porque el endpoint ya viene del `baseURL`.
-  const modelName = modelId.includes('/')
-    ? (modelId.split('/')[1] ?? modelId)
-    : modelId;
+  if (!config.apiKey || !config.baseURL) return null;
 
   const provider = createOpenAICompatible({
-    apiKey,
-    baseURL,
+    apiKey: config.apiKey,
+    baseURL: config.baseURL,
     name: 'openai-compatible',
   });
 
   return async ({ system, prompt, timeoutMs, maxOutputTokens }) => {
     const { text } = await generateText({
-      model: provider(modelName),
+      model: provider(config.modelName),
       system,
       prompt,
       maxOutputTokens,

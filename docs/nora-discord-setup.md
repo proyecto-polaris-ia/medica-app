@@ -53,7 +53,8 @@ antes de procesar.
 | `DISCORD_BOT_TOKEN` | Token del bot del paso 1 |
 | `DISCORD_PUBLIC_KEY` | Public Key del paso 1 |
 | `NORA_DISCORD_DOCTOR_IDS` | User IDs de Discord de los doctores autorizados, separados por coma (p. ej. `111222333444555666,234567890123456789`) |
-| `WHATSAPP_AGENT_LLM_API_KEY` / `WHATSAPP_AGENT_LLM_MODEL` / `WHATSAPP_AGENT_LLM_BASE_URL` | Modelo compartido con Eva (DeepSeek vía OpenCode-compatible); repítelas desde `eve-eva` |
+| `NORA_AGENT_LLM_API_KEY` / `NORA_AGENT_LLM_MODEL` / `NORA_AGENT_LLM_BASE_URL` | Modelo de Nora (DeepSeek vía OpenCode-compatible). Sin definirlas cae a la compartida legacy `WHATSAPP_AGENT_LLM_*` y luego al default `deepseek-v4-flash` |
+| `NORA_AGENT_LLM_CONTEXT_TOKENS` | Ventana de contexto declarada (default 64000). Ajustarla al cambiar de modelo si la ventana nueva difiere |
 | `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Acceso a Supabase con service role (las tools leen métricas con el mismo camino que el panel) |
 
 Para obtener un user ID: activa **Modo desarrollador** en Discord (Ajustes →
