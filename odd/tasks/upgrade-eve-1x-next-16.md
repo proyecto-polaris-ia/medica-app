@@ -64,3 +64,42 @@ Fuente: `openspec/changes/upgrade-eve-1x-next-16/tasks.md` (Fases 0–7).
   (o EVE_BASE_URL). Anticipo para la Fase 2/3 con 1.x: verificar si ese prompt
   desaparece con el modo agents de withEve.
 - L4 Fase 0 cerrada; se cumple S1 (versiones intactas). Arranca Fase 1.
+- L5 Commits de trabajo: 5c668b8 change+baseline; 137bc58 build(next16) deps
+  + Next 16 + proxy.ts (S2 commit 1); db9312c feat(eve1x) defineDynamic + canal
+  WhatsApp + fixtures 1.x (S2 commit 2); bcefd51 fix(next16) proxy/eslint.
+- L6 Fase 1: versiones objetivo instaladas en una sola transacción npm
+  (eve ^1.10.0→1.10.0, ai 7.1.1, @chat-adapter/* 4.47.0 ≥4.45, next 16.5.1,
+  react 19.3.1, eslint-config-next 16, @types/react latest); `npm ls eve`
+  única; agents/*/node_modules sin eve. Codemod next-async-request-api: 0
+  pendientes (0 errores, 715 sin cambios).
+- L7 Fase 2: middleware.ts→proxy.ts (export middleware→proxy, matcher
+  conservado); D4 resuelta con evidencia: `next build` Turbopack con withEve
+  1.x compila — NO se necesita --webpack. Corrección post-build: Next 16
+  prohíbe `export const config.runtime` en proxy.ts (Proxy siempre Node): se
+  eliminó runtime, se conservó matcher. tsconfig auto-actualizado por next
+  build (jsx react-jsx, .next/dev types). eslint-config-next 16 exporta flat
+  config nativa: se eliminó FlatCompat, se registró plugin typescript-eslint
+  en el bloque local, ignores con **/ para build output anidado, reglas nuevas
+  de react-hooks 16.x (set-state-in-effect, error-boundaries) degradadas a
+  warn sobre código preexistente (17 hallazgos, cambio propio pendiente).
+- L8 Fase 3: defineDynamic migrado a función (D3); trusted-contact context
+  movido a options.context (1.x); test por agente (S3) en
+  tests/agent/dynamic-model.test.ts vía resolveDynamicModel (13 casos, RED→
+  GREEN); smoke real con mock WhatsApp API (fixture eve-110/
+  whatsapp-smoke-outbound.jsonl); grep v26 = 0; eve build ×4 y eve info ×4
+  0 diagnostics; tools/skills: solo cambia built-ins (−todo,−load_skill,
+  −ask_question,−task_update,−task_cancel; +edit_file), las 26 autoradas y
+  las skills idénticas al baseline (S5).
+- L9 Fase 4: los 7 escenarios de WhatsApp repetidos contra eve 1.x con DB
+  local reseteada — paridad estructural equivalente al baseline (mismas
+  rutas de tools narradas, 1 fila appointments en agendar, escalaciones en
+  dolor y cobranza, negativas sin precios/montos/diagnóstico, recordatorio
+  respondido con datos de BD). Transcripts en fixtures eve-052 y eve-110.
+  Outbound requiere --business-phone-number-id numérico en el payload (el
+  thread ID de 4.47 valida PHONE_NUMBER_ID_PATTERN al decode).
+- L10 Verificación final (S7): typecheck 0 errores; build Turbopack verde;
+  lint 0 errores (44 warnings preexistentes/estilo); test:local
+  --no-file-parallelism 2155/2159 con SOLO los mismos 4 rojos preexistentes
+  del baseline (L3). Fases 5–6 (preview/producción, drenaje ≥30 min) no
+  ejecutables en sesión; quedan documentadas en tasks.md del change para
+  ejecución con deploy.
