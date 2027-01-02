@@ -30,7 +30,10 @@ describe("Eve WhatsApp channel", () => {
     expect(source.includes("streaming")).toBe(true);
     expect(source.includes("buildTrustedContactSendPayload")).toBe(true);
     expect(source.includes("buildTrustedContactAuth")).toBe(true);
-    expect(source).toMatch(/send\(buildTrustedContactSendPayload\(message\)/);
+    // eve 1.x: text via send(), trusted context via options.context.
+    expect(source).toMatch(/sendTrustedContactMessage\(message/);
+    expect(source).toMatch(/payload\.context/);
+    expect(source).toMatch(/\{ context \}|options\.context/);
   });
 
   it("always constructs the adapter with credential fallbacks so the route stays registered", () => {

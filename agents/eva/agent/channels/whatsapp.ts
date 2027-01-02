@@ -3,7 +3,7 @@ import { createMemoryState } from "@chat-adapter/state-memory";
 import type { Message, Thread } from "chat";
 import { chatSdkChannel } from "eve/channels/chat-sdk";
 
-import { buildTrustedContactAuth, buildTrustedContactSendPayload } from "../trusted-contact-context";
+import { buildTrustedContactAuth, buildTrustedContactSendPayload, type TrustedContactAuth } from "../trusted-contact-context";
 
 const WHATSAPP_CREDENTIAL_KEYS = [
   "WHATSAPP_ACCESS_TOKEN",
@@ -54,7 +54,7 @@ export const { bot, channel, send } = chatSdkChannel({
 // Handler for new threads (first message).
 bot.onNewMention(async (thread: Thread, message: Message) => {
   await thread.subscribe();
-  await send(buildTrustedContactSendPayload(message), {
+  await sendTrustedContactMessage(message, {
     auth: buildTrustedContactAuth(message),
     thread,
   });
@@ -62,11 +62,27 @@ bot.onNewMention(async (thread: Thread, message: Message) => {
 
 // Handler for messages in already-subscribed threads.
 bot.onSubscribedMessage(async (thread: Thread, message: Message) => {
-  await send(buildTrustedContactSendPayload(message), {
+  await sendTrustedContactMessage(message, {
     auth: buildTrustedContactAuth(message),
     thread,
   });
 });
+
+/**
+ * Splits the trusted-contact payload into the eve 1.x `send()` form: text as
+ * the message and the trusted-context lines as `options.context` user
+ * messages (added before the text and kept in session history). Without a
+ * trusted contact the payload is plain text.
+ */
+function sendTrustedContactMessage(
+  message: Message,
+  options: { auth: TrustedContactAuth | undefined; thread: Thread },
+) {
+  const payload = buildTrustedContactSendPayload(message);
+  const context = typeof payload === "string" ? undefined : payload.context;
+  const text = typeof payload === "string" ? payload : payload.message;
+  return send(text, { ...options, ...(context ? { context } : {}) });
+}
 
 /**
  * Eve resolves an authored channel module by its default export. The

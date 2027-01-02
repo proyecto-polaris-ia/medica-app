@@ -1,13 +1,14 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { defineDynamic } from "eve";
+import type { LanguageModel } from "ai";
+import { defineDynamic, type DynamicModelContext } from "eve";
 
 /**
  * Central, per-agent resolution of the root agents' LLM model (issue #219).
  *
  * Pure TypeScript: no Next.js imports, no I/O, no side effects at module load.
  * Environment variables are read lazily — `resolveAgentModelConfig` receives
- * the env snapshot from the caller, and `createAgentDynamicModel` reads
- * `process.env` on every `step.started` event, never at import time.
+ * the env snapshot from the caller, and `createAgentDynamicModel` re-runs it at
+ * every model call, never at import time.
  *
  * Resolution precedence (highest first), where `AGENTE` is the agent id in
  * upper case (EVA, MORA, CLARA, NORA):
@@ -104,22 +105,33 @@ const createOpenCodeProvider = (config: AgentModelConfig, sessionId: string) =>
   });
 
 /**
- * Dynamic step-level model resolver reused by every `agent.ts` in this repo.
- * Returns a fresh sentinel per call so each agent owns its own dynamic model
- * definition instead of sharing one mutable runtime object.
+ * Resolves one step's model for an agent from the current `process.env`.
+ * Pure except for the env read; each call re-reads the environment so the
+ * per-agent resolution stays lazy, and the session id keys the provider:
+ * each agent session keeps its own traceable provider session.
+ */
+export function resolveDynamicModel(
+  agentId: AgentId,
+  sessionId: string,
+): { model: LanguageModel; modelContextWindowTokens: number } {
+  const config = resolveAgentModelConfig(agentId, process.env);
+  return {
+    model: createOpenCodeProvider(config, sessionId)(config.modelName),
+    modelContextWindowTokens: config.contextWindowTokens,
+  };
+}
+
+/**
+ * Dynamic step-level model resolver reused by every `agent.ts` in this repo
+ * (eve 1.x form: a function of the session, not an event map). eve runs it
+ * before every model call; the resolution itself lives in
+ * `resolveDynamicModel`, which is unit-testable without piercing the
+ * dynamic-sentinel opacity.
  */
 export function createAgentDynamicModel(agentId: AgentId) {
-  return defineDynamic({
-    events: {
-      "step.started": (_event: unknown, ctx: { session: { id: string } }) => {
-        const config = resolveAgentModelConfig(agentId, process.env);
-        return {
-          model: createOpenCodeProvider(config, ctx.session.id)(config.modelName),
-          modelContextWindowTokens: config.contextWindowTokens,
-        };
-      },
-    },
-  });
+  return defineDynamic((ctx: DynamicModelContext) =>
+    resolveDynamicModel(agentId, ctx.session.id),
+  );
 }
 
 /** All root agent ids, for tooling that enumerates the workspace agents. */

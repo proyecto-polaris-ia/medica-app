@@ -1,0 +1,668 @@
+{
+  "appRoot": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/eva",
+  "agentRoot": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/eva/agent",
+  "layout": "nested",
+  "status": "ready",
+  "diagnostics": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "model": null,
+  "instructions": "instructions.md (system)",
+  "skills": [
+    "booking-flow",
+    "clinical-escalation",
+    "knowledge-answers"
+  ],
+  "tools": [
+    "bash",
+    "read_file",
+    "write_file",
+    "edit_file",
+    "web_fetch",
+    "web_search",
+    "agent",
+    "book-appointment",
+    "check-availability",
+    "escalate-to-human",
+    "get-next-available",
+    "handle-reminder-reply",
+    "list-catalog",
+    "list-my-appointments",
+    "reschedule-appointment",
+    "resolve-patient",
+    "search-knowledge"
+  ],
+  "toolInputSchemas": {
+    "root": {
+      "bash": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The shell command to execute."
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Seconds to wait. Explicit values up to 120 kill on expiry; omit or pass >120 to wait up to 120s then continue as a background task."
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "additionalProperties": false
+      },
+      "read_file": {
+        "type": "object",
+        "properties": {
+          "filePath": {
+            "type": "string",
+            "description": "The path to the file to read: absolute, relative to the workspace root, or beginning with ~/ or $HOME/."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum number of lines to return. Defaults to 2000."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based line number to start from. Defaults to 1."
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "additionalProperties": false
+      },
+      "write_file": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Complete replacement file contents."
+          },
+          "filePath": {
+            "type": "string",
+            "description": "The path to the file to write: absolute, relative to the workspace root, or beginning with ~/ or $HOME/."
+          }
+        },
+        "required": [
+          "content",
+          "filePath"
+        ],
+        "additionalProperties": false
+      },
+      "edit_file": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to the file to edit (relative or absolute)."
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "oldText": {
+                  "type": "string",
+                  "description": "Exact text to replace. It must be unique in the original file and must not overlap any other edits[].oldText."
+                },
+                "newText": {
+                  "type": "string",
+                  "description": "Replacement text."
+                }
+              },
+              "required": [
+                "oldText",
+                "newText"
+              ]
+            },
+            "description": "One or more targeted replacements, each matched against the original file, not incrementally."
+          }
+        },
+        "required": [
+          "path",
+          "edits"
+        ]
+      },
+      "web_fetch": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "text",
+              "html"
+            ],
+            "description": "The format to return the content in (text, markdown, or html). HTML responses are automatically converted to the requested format. Defaults to \"markdown\"."
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Optional timeout in seconds, greater than 0. Defaults to 30, max 120."
+          },
+          "url": {
+            "type": "string",
+            "description": "The fully-formed URL to fetch content from. Must start with https://."
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "agent": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Self-contained instructions for the agent."
+          },
+          "taskId": {
+            "description": "Existing task id (from its \"Started task\" receipt or [Tasks] note) to continue; omit to start a new task.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "book-appointment": {
+        "type": "object",
+        "properties": {
+          "patientPhone": {
+            "description": "Teléfono del paciente en formato E.164. No lo uses si existe trustedPatientPhone de WhatsApp.",
+            "type": "string"
+          },
+          "patientEmail": {
+            "description": "Email del paciente, si fue proporcionado",
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "trustedContactSource": {
+            "description": "Canal confiable que originó el mensaje",
+            "type": "string",
+            "enum": [
+              "whatsapp"
+            ]
+          },
+          "trustedPatientPhone": {
+            "description": "Teléfono confiable del remitente de WhatsApp",
+            "type": "string"
+          },
+          "patientName": {
+            "description": "Nombre del paciente",
+            "type": "string",
+            "minLength": 1
+          },
+          "serviceName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nombre del servicio (ej: 'Limpieza dental')"
+          },
+          "providerName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nombre del doctor (ej: 'Dra. Ana Martínez')"
+          },
+          "startAt": {
+            "type": "string",
+            "description": "Fecha y hora de inicio en formato ISO (ej: '2026-09-15T10:00:00')"
+          },
+          "endAt": {
+            "type": "string",
+            "description": "Fecha y hora de fin en formato ISO (ej: '2026-09-15T10:45:00')"
+          },
+          "notes": {
+            "description": "Notas adicionales para el doctor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serviceName",
+          "providerName",
+          "startAt",
+          "endAt"
+        ],
+        "additionalProperties": false
+      },
+      "check-availability": {
+        "type": "object",
+        "properties": {
+          "serviceName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nombre del servicio (ej: 'Limpieza dental')"
+          },
+          "providerName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nombre del doctor (ej: 'Dra. Ana Martínez')"
+          },
+          "date": {
+            "type": "string",
+            "description": "Fecha en formato YYYY-MM-DD"
+          }
+        },
+        "required": [
+          "serviceName",
+          "providerName",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "escalate-to-human": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Motivo de la escalación humana"
+          },
+          "summary": {
+            "description": "Resumen breve del caso para el equipo humano",
+            "type": "string",
+            "minLength": 1
+          },
+          "priority": {
+            "description": "Prioridad operativa de la escalación",
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high",
+              "urgent"
+            ]
+          },
+          "patientMessage": {
+            "description": "Mensaje original o contexto relevante del paciente",
+            "type": "string"
+          },
+          "patientPhone": {
+            "description": "Teléfono del paciente; en WhatsApp se ignora si existe teléfono confiable del canal",
+            "type": "string"
+          },
+          "trustedContactSource": {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          "trustedPatientPhone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "get-next-available": {
+        "type": "object",
+        "properties": {
+          "serviceName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nombre del servicio"
+          },
+          "providerName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nombre del doctor"
+          },
+          "afterDate": {
+            "type": "string",
+            "description": "Fecha desde la cual buscar en formato YYYY-MM-DD"
+          }
+        },
+        "required": [
+          "serviceName",
+          "providerName",
+          "afterDate"
+        ],
+        "additionalProperties": false
+      },
+      "handle-reminder-reply": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Texto exacto del mensaje del paciente"
+          },
+          "providerMessageId": {
+            "description": "Identificador del mensaje del proveedor; si falta, el tool lo sintetiza de forma estable",
+            "type": "string",
+            "minLength": 1
+          },
+          "trustedContactSource": {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          "trustedPatientPhone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "list-catalog": {
+        "type": "object",
+        "properties": {},
+        "description": "No requiere parámetros.",
+        "additionalProperties": false
+      },
+      "list-my-appointments": {
+        "type": "object",
+        "properties": {
+          "maxResults": {
+            "description": "Número máximo de citas próximas a devolver",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "additionalProperties": false
+      },
+      "reschedule-appointment": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "description": "ID de la cita original, cuando esté disponible",
+            "type": "string"
+          },
+          "patientPhone": {
+            "description": "Teléfono del paciente en formato E.164. No lo uses si existe trustedPatientPhone de WhatsApp.",
+            "type": "string"
+          },
+          "patientEmail": {
+            "description": "Email del paciente, si fue proporcionado",
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "trustedContactSource": {
+            "description": "Canal confiable que originó el mensaje",
+            "type": "string",
+            "enum": [
+              "whatsapp"
+            ]
+          },
+          "trustedPatientPhone": {
+            "description": "Teléfono confiable del remitente de WhatsApp",
+            "type": "string"
+          },
+          "patientName": {
+            "description": "Nombre del paciente",
+            "type": "string",
+            "minLength": 1
+          },
+          "serviceName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nombre del servicio de la cita original"
+          },
+          "providerName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nombre del doctor de la cita original"
+          },
+          "currentStartAt": {
+            "description": "Inicio actual de la cita en formato ISO, si no hay appointmentId",
+            "type": "string"
+          },
+          "currentEndAt": {
+            "description": "Fin actual de la cita en formato ISO, si no hay appointmentId",
+            "type": "string"
+          },
+          "newStartAt": {
+            "type": "string",
+            "description": "Nuevo inicio de la cita en formato ISO"
+          },
+          "newEndAt": {
+            "type": "string",
+            "description": "Nuevo fin de la cita en formato ISO"
+          },
+          "notes": {
+            "description": "Notas actualizadas para el doctor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serviceName",
+          "providerName",
+          "newStartAt",
+          "newEndAt"
+        ],
+        "additionalProperties": false
+      },
+      "resolve-patient": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Teléfono del paciente en formato E.164 (ej: '+521234567890')"
+          },
+          "fullName": {
+            "description": "Nombre completo del paciente (requerido si es nuevo)",
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "description": "Email del paciente (opcional)",
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "search-knowledge": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pregunta o tema a buscar"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "subagents": {}
+  },
+  "subagents": [],
+  "schedules": [],
+  "channels": [
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/health"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "HEAD",
+      "urlPath": "/eve/v1/health"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/info"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/connections/:name/callback/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/connections/:name/callback/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/connections/:name/callback/:attemptId/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/connections/:name/callback/:attemptId/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/callback/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "PUT",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "PATCH",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "DELETE",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId/cancel"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId/compact"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId/clear"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId/end"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId/reset"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/session/:sessionId/stubs"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/session/:sessionId/stream"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/session/:sessionId/descendants/stream"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/session/:parentSessionId/subagents/:callId/:childSessionId/stream"
+    },
+    {
+      "name": "home",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/"
+    },
+    {
+      "name": "home",
+      "kind": "http",
+      "method": "HEAD",
+      "urlPath": "/"
+    },
+    {
+      "name": "whatsapp",
+      "kind": "defineChannel",
+      "method": "GET",
+      "urlPath": "/eve/v1/whatsapp"
+    },
+    {
+      "name": "whatsapp",
+      "kind": "defineChannel",
+      "method": "POST",
+      "urlPath": "/eve/v1/whatsapp"
+    }
+  ],
+  "messaging": {
+    "create": "/eve/v1/session",
+    "messages": "/eve/v1/session/:sessionId",
+    "stream": "/eve/v1/session/:sessionId/stream"
+  },
+  "artifacts": {
+    "compiledManifest": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/eva/.eve/compile/compiled-agent-manifest.json",
+    "discoveryManifest": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/eva/.eve/discovery/agent-discovery-manifest.json",
+    "diagnostics": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/eva/.eve/discovery/diagnostics.json",
+    "moduleMap": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/eva/.eve/compile/module-map.mjs",
+    "metadata": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/eva/.eve/compile/compile-metadata.json"
+  }
+}

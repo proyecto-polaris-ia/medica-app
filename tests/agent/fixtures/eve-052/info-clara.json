@@ -1,0 +1,208 @@
+{
+  "appRoot": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/clara",
+  "agentRoot": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/clara/agent",
+  "layout": "nested",
+  "status": "ready",
+  "diagnostics": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "model": null,
+  "instructions": "instructions.md (system)",
+  "skills": [
+    "drafting-guidelines",
+    "follow-up-workflow"
+  ],
+  "tools": [
+    "bash",
+    "read_file",
+    "write_file",
+    "todo",
+    "web_fetch",
+    "load_skill",
+    "ask_question",
+    "task_update",
+    "task_cancel",
+    "web_search",
+    "agent",
+    "dismiss-follow-up",
+    "draft-follow-up-message",
+    "get-follow-up-draft",
+    "get-follow-up-rules",
+    "list-follow-up-cases",
+    "mark-contact-attempted",
+    "transition-follow-up-draft"
+  ],
+  "subagents": [],
+  "schedules": [],
+  "channels": [
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/health"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "HEAD",
+      "urlPath": "/eve/v1/health"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/info"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/connections/:name/callback/:attemptId/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/connections/:name/callback/:attemptId/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/connections/:name/callback/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/connections/:name/callback/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/activity/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/callback/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/task-input/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "PUT",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "PATCH",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "DELETE",
+      "urlPath": "/.well-known/workflow/v1/webhook/:token"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId/cancel"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId/compact"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId/clear"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "POST",
+      "urlPath": "/eve/v1/session/:sessionId/reset"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/session/:sessionId/stream"
+    },
+    {
+      "name": "eve",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/eve/v1/session/:parentSessionId/subagents/:callId/:childSessionId/stream"
+    },
+    {
+      "name": "home",
+      "kind": "http",
+      "method": "GET",
+      "urlPath": "/"
+    },
+    {
+      "name": "home",
+      "kind": "http",
+      "method": "HEAD",
+      "urlPath": "/"
+    },
+    {
+      "name": "discord",
+      "kind": "discord",
+      "method": "POST",
+      "urlPath": "/eve/v1/discord"
+    }
+  ],
+  "messaging": {
+    "create": "/eve/v1/session",
+    "messages": "/eve/v1/session/:sessionId",
+    "stream": "/eve/v1/session/:sessionId/stream"
+  },
+  "artifacts": {
+    "compiledManifest": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/clara/.eve/compile/compiled-agent-manifest.json",
+    "discoveryManifest": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/clara/.eve/discovery/agent-discovery-manifest.json",
+    "diagnostics": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/clara/.eve/discovery/diagnostics.json",
+    "moduleMap": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/clara/.eve/compile/module-map.mjs",
+    "metadata": "/Volumes/Data Coding/Desarrollo/AI-workspace/medica-app/.worktrees/medica-app/upgrade-eve-1.x-next.js-16-base-para-discord-gat/agents/clara/.eve/compile/compile-metadata.json"
+  }
+}

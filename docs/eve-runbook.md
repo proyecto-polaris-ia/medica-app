@@ -170,3 +170,37 @@ errores de reenvío.
 - Arquitectura: [`../architecture.md`](../architecture.md) (secciones 3 y 5).
 - Plan de migración: [`eve/eve-migration-plan.md`](eve/eve-migration-plan.md).
 - Instrucciones del agente: [`../agents/eva/agent/instructions.md`](../agents/eva/agent/instructions.md).
+
+## Upgrade eve 1.x + Next 16 (issue #222)
+
+Stack: `eve@1.10.x`, `next@16.5.x` (Turbopack por defecto), `react@19.2+`,
+`ai@^7.0.172`, `@chat-adapter/*@^4.45`. Cambios de runtime que afectan
+operación:
+
+- **`proxy.ts`** (antes `middleware.ts`): el Proxy de Next 16 corre siempre en
+  Node y no acepta `config.runtime`; el `matcher` se declara igual que antes.
+- **`defineDynamic`** es función del session frame (no mapa de eventos); la
+  configuración del LLM por agente vive en `src/lib/agent/model-config.ts`
+  (precedencia `<AGENTE>_AGENT_LLM_*` → `WHATSAPP_AGENT_LLM_*` → default).
+- **Canal WhatsApp**: el contexto de contacto confiable viaja en
+  `options.context` del `send()` de eve (no dentro del payload del mensaje).
+- **Dev local**: `next dev` lanza `eve dev` desde la raíz del workspace; con
+  más de un agente y sin TTY, reducir `agents/` a uno o usar `EVE_BASE_URL`.
+  El build de producción (Turbopack + `withEve`) no requiere `--webpack`.
+
+### Sesiones antiguas (drenaje obligatorio)
+
+Las sesiones de eve ≤ 0.81 no migran a 1.x: quedan huérfanas. Antes de
+promover a producción:
+
+1. Pausar el tráfico de WhatsApp (ventana de mantenimiento).
+2. Esperar ≥ 30 minutos (`sessionTimeoutMs: 1800000`) para que drenen las
+   sesiones activas.
+3. Promover el deployment 1.x.
+4. Smoke en producción: crear y cancelar una cita; verificar fila y limpieza
+   en Supabase y los crons de recordatorios.
+
+Rollback del upgrade: revertir al deployment `dpl_7ajZRS4zZHnLwhkjFTNerXz4uPre`
+(commit `4e6ad75`) o `git revert` del merge del PR y `vercel --prod`. Las
+sesiones creadas con 1.x no sobreviven el regreso a 0.x: asumir pérdida de la
+ventana de bake (mantenerla corta y con tráfico bajo).
